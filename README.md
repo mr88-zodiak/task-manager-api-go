@@ -1,0 +1,9 @@
+- **In-Memory Pointer Reference Bug (Slice Iteration):**
+  - Issue: Inside `GetTaskByID`, using `for _, t := range Tasks` and returning `&t` caused a classic Go bug where the handler returns the memory address of the loop's iterator variable instead of the actual slice element. This leads to unexpected behavior and data inconsistency.
+  - Fix: Refactored the loop to iterate by index `for i := range Tasks` and returned `&Tasks[i]` to guarantee reference to the stable element inside the slice.
+- **Missing ID Generation (Auto-Increment Simulation):**
+  - Issue: `AddTask` accepted raw structures directly. Without a proper database engine, subsequent task creations via `POST` without a predefined ID would default to `0`, corrupting data lookup and deletion.
+  - Fix: Introduced a package-level tracking variable `currentID` to simulate an auto-incrementing primary key behavior, ensuring every new task receives a unique ID sequentially.
+- **Unsafe Slice Mutation on Loop:**
+  - Issue: `DeleteTask` mutated the slice length via slicing/appending while inside an active loop without breaking out immediately, risking out-of-bounds pointer panic.
+  - Fix: Added an immediate `break` statement right after the target element is successfully sliced out of the array.
